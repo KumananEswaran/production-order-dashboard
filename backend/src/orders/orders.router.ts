@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { parseNewOrder } from "./create-order.js";
 import { parseListQuery } from "./list-query.js";
-import { createOrder, listOrders } from "./orders.service.js";
+import { createOrder, listOrders, updateOrderStatus } from "./orders.service.js";
+import { parseOrderId, parseStatusUpdate } from "./update-status.js";
 
 export const ordersRouter = Router();
 
@@ -11,4 +12,9 @@ ordersRouter.get("/", async (req, res) => {
 
 ordersRouter.post("/", async (req, res) => {
   res.status(201).json(await createOrder(parseNewOrder(req.body)));
+});
+
+ordersRouter.patch("/:id", async (req, res) => {
+  const id = parseOrderId(req.params.id);
+  res.json(await updateOrderStatus(id, parseStatusUpdate(req.body)));
 });

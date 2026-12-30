@@ -1,5 +1,7 @@
 import { prisma } from "../config/database.js";
+import { HttpError } from "../errors/http-error.js";
 import type { Order } from "../generated/prisma/client.js";
+import type { OrderStatus } from "../generated/prisma/enums.js";
 import type { NewOrder } from "./create-order.js";
 import type { ListQuery } from "./list-query.js";
 import { STATUS_LABELS } from "./order-status.js";
@@ -16,6 +18,16 @@ function toOrderResponse(order: Order) {
 
 export async function createOrder(data: NewOrder) {
   return toOrderResponse(await prisma.order.create({ data }));
+}
+
+export async function updateOrderStatus(id: number, status: OrderStatus) {
+  const [order] = await prisma.order.updateManyAndReturn({ where: { id }, data: { status } });
+
+  if (!order) {
+    throw new HttpError(404, `Order ${id} not found`);
+  }
+
+  return toOrderResponse(order);
 }
 
 export async function listOrders({ page, limit, status }: ListQuery) {
