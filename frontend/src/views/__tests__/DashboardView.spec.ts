@@ -4,9 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import DashboardView from '../DashboardView.vue'
 
-const get = vi.hoisted(() => vi.fn<(url: string, config: object) => Promise<object>>())
+const { get, patch } = vi.hoisted(() => ({
+  get: vi.fn<(url: string, config: object) => Promise<object>>(),
+  patch: vi.fn<(url: string, body: object) => Promise<object>>(),
+}))
 
-vi.mock('@/api', () => ({ api: { get } }))
+vi.mock('@/api', () => ({ api: { get, patch } }))
+
+const pendingOrder = {
+  id: 7,
+  productName: 'Steel Bracket',
+  quantity: 500,
+  status: 'Pending',
+  dueDate: '2027-01-15',
+}
 
 function respondWith(data: object[]) {
   const meta = { page: 1, limit: 20, total: data.length, totalPages: data.length ? 1 : 0 }
@@ -26,22 +37,12 @@ describe('DashboardView', () => {
   })
 
   it('renders the order list', async () => {
-    get.mockResolvedValue(
-      respondWith([
-        {
-          id: 7,
-          productName: 'Steel Bracket',
-          quantity: 500,
-          status: 'Pending',
-          dueDate: '2027-01-15',
-        },
-      ]),
-    )
+    get.mockResolvedValue(respondWith([pendingOrder]))
 
     const wrapper = await mountDashboard()
 
     const cells = wrapper.findAll('tbody td').map((cell) => cell.text())
-    expect(cells).toEqual(['7', 'Steel Bracket', '500', 'Pending', '15 Jan 2027'])
+    expect(cells).toEqual(['7', 'Steel Bracket', '500', 'Pending', '15 Jan 2027', 'Start'])
   })
 
   it('requests the selected status', async () => {
@@ -62,5 +63,33 @@ describe('DashboardView', () => {
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+  })
+
+  it('updates the status when an action is clicked', async () => {
+    get.mockResolvedValue(respondWith([pendingOrder]))
+    patch.mockResolvedValue({ data: { ...pendingOrder, status: 'In Progress' } })
+    const wrapper = await mountDashboard()
+
+    await wrapper.get('tbody button').trigger('click')
+    await flushPromises()
+
+    expect(patch).toHaveBeenCalledWith('/orders/7', { status: 'In Progress' })
+    expect(wrapper.findAll('tbody button').map((button) => button.text())).toEqual([
+      'Pause',
+      'Complete',
+    ])
+    expect(wrapper.text()).toContain('Order 7 is now In Progress.')
+  })
+
+  it('keeps the status and shows a message when the update fails', async () => {
+    get.mockResolvedValue(respondWith([pendingOrder]))
+    patch.mockRejectedValue(new Error('offline'))
+    const wrapper = await mountDashboard()
+
+    await wrapper.get('tbody button').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toBe('Could not update order 7.')
+    expect(wrapper.get('tbody button').text()).toBe('Start')
   })
 })
