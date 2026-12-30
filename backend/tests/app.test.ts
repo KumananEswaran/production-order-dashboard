@@ -1,6 +1,8 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { app } from "../src/app.js";
+
+vi.mock("../src/config/database.js", () => ({ prisma: {} }));
 
 describe("app error handling", () => {
   it("returns a JSON 404 for an unknown route", async () => {

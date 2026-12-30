@@ -1,0 +1,32 @@
+import { prisma } from "../config/database.js";
+import type { Order } from "../generated/prisma/client.js";
+import type { ListQuery } from "./list-query.js";
+import { STATUS_LABELS } from "./order-status.js";
+
+function toOrderResponse(order: Order) {
+  return {
+    id: order.id,
+    productName: order.productName,
+    quantity: order.quantity,
+    status: STATUS_LABELS[order.status],
+    dueDate: order.dueDate.toISOString().slice(0, 10),
+  };
+}
+
+export async function listOrders({ page, limit, status }: ListQuery) {
+  const where = { status };
+  const [orders, total] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      orderBy: { id: "desc" },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.order.count({ where }),
+  ]);
+
+  return {
+    data: orders.map(toOrderResponse),
+    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  };
+}
