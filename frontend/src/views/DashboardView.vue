@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
+import OrderForm from '@/components/OrderForm.vue'
 import OrderPagination from '@/components/OrderPagination.vue'
 import OrderTable from '@/components/OrderTable.vue'
 import { useOrdersStore } from '@/stores/orders'
@@ -25,6 +26,8 @@ onMounted(store.loadOrders)
 <template>
   <main class="mx-auto flex max-w-5xl flex-col gap-4 p-4">
     <h1 class="text-2xl font-semibold">Production Orders</h1>
+
+    <OrderForm />
 
     <label class="flex items-center gap-2 text-sm">
       Status

@@ -10,6 +10,8 @@ export interface Order {
   dueDate: string
 }
 
+export type NewOrder = Pick<Order, 'productName' | 'quantity' | 'dueDate'>
+
 export interface OrderPage {
   data: Order[]
   meta: {

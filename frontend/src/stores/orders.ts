@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 import { api } from '@/api'
-import type { Order, OrderPage, OrderStatus } from '@/types/order'
+import type { NewOrder, Order, OrderPage, OrderStatus } from '@/types/order'
 
 export const useOrdersStore = defineStore('orders', () => {
   const orders = ref<Order[]>([])
@@ -44,6 +44,11 @@ export const useOrdersStore = defineStore('orders', () => {
     return goToPage(1)
   }
 
+  async function createOrder(order: NewOrder) {
+    await api.post('/orders', order)
+    await filterByStatus('')
+  }
+
   return {
     orders,
     page,
@@ -55,5 +60,6 @@ export const useOrdersStore = defineStore('orders', () => {
     loadOrders,
     goToPage,
     filterByStatus,
+    createOrder,
   }
 })
