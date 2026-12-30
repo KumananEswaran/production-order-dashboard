@@ -12,6 +12,8 @@ export const useOrdersStore = defineStore('orders', () => {
   const statusFilter = ref<OrderStatus | ''>('')
   const isLoading = ref(false)
   const hasError = ref(false)
+  const updatingId = ref<number | null>(null)
+  const updateError = ref('')
   let latestRequest = 0
 
   async function loadOrders() {
@@ -27,6 +29,8 @@ export const useOrdersStore = defineStore('orders', () => {
       orders.value = data.data
       total.value = data.meta.total
       totalPages.value = data.meta.totalPages
+
+      if (totalPages.value && page.value > totalPages.value) await goToPage(totalPages.value)
     } catch {
       if (request === latestRequest) hasError.value = true
     } finally {
@@ -49,6 +53,24 @@ export const useOrdersStore = defineStore('orders', () => {
     await filterByStatus('')
   }
 
+  async function updateStatus(id: number, status: OrderStatus) {
+    if (updatingId.value !== null) return false
+    updatingId.value = id
+    updateError.value = ''
+
+    try {
+      const { data } = await api.patch<Order>(`/orders/${id}`, { status })
+      orders.value = orders.value.map((order) => (order.id === id ? data : order))
+      if (statusFilter.value) await loadOrders()
+      return true
+    } catch {
+      updateError.value = `Could not update order ${id}.`
+      return false
+    } finally {
+      updatingId.value = null
+    }
+  }
+
   return {
     orders,
     page,
@@ -61,5 +83,8 @@ export const useOrdersStore = defineStore('orders', () => {
     goToPage,
     filterByStatus,
     createOrder,
+    updatingId,
+    updateError,
+    updateStatus,
   }
 })

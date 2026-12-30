@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import OrderForm from '@/components/OrderForm.vue'
 import OrderPagination from '@/components/OrderPagination.vue'
@@ -8,6 +8,7 @@ import { useOrdersStore } from '@/stores/orders'
 import { ORDER_STATUSES, type OrderStatus } from '@/types/order'
 
 const store = useOrdersStore()
+const announcement = ref('')
 
 const statusMessage = computed(() => {
   if (store.isLoading) return 'Loading orders…'
@@ -18,6 +19,12 @@ const statusMessage = computed(() => {
 
 function handleFilter(event: Event) {
   store.filterByStatus((event.target as HTMLSelectElement).value as OrderStatus | '')
+}
+
+async function handleStatusChange(id: number, status: OrderStatus) {
+  announcement.value = ''
+  const isUpdated = await store.updateStatus(id, status)
+  if (isUpdated) announcement.value = `Order ${id} is now ${status}.`
 }
 
 onMounted(store.loadOrders)
@@ -43,6 +50,11 @@ onMounted(store.loadOrders)
 
     <p role="status" class="text-sm text-gray-600">{{ statusMessage }}</p>
 
+    <p aria-live="polite" class="sr-only">{{ announcement }}</p>
+    <p v-if="store.updateError" role="alert" class="text-sm text-red-800">
+      {{ store.updateError }}
+    </p>
+
     <div v-if="store.hasError" role="alert" class="rounded border border-red-300 bg-red-50 p-4">
       <p class="text-red-800">Could not load orders.</p>
       <button type="button" class="mt-2 text-sm underline" @click="store.loadOrders">
@@ -51,7 +63,11 @@ onMounted(store.loadOrders)
     </div>
 
     <template v-else-if="store.orders.length">
-      <OrderTable :orders="store.orders" />
+      <OrderTable
+        :orders="store.orders"
+        :updating-id="store.updatingId"
+        @change-status="handleStatusChange"
+      />
       <OrderPagination
         v-if="store.totalPages > 1"
         :page="store.page"

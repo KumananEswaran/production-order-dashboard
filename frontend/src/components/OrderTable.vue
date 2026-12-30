@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import type { Order } from '@/types/order'
+import OrderActions from '@/components/OrderActions.vue'
+import type { Order, OrderStatus } from '@/types/order'
 
-defineProps<{ orders: Order[] }>()
+defineProps<{ orders: Order[]; updatingId: number | null }>()
+const emit = defineEmits<{ changeStatus: [id: number, status: OrderStatus] }>()
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -28,6 +30,7 @@ function formatDate(date: string) {
           <th scope="col" class="px-4 py-3 text-right">Quantity</th>
           <th scope="col" class="px-4 py-3">Status</th>
           <th scope="col" class="px-4 py-3">Due Date</th>
+          <th scope="col" class="px-4 py-3">Actions</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-200">
@@ -37,6 +40,13 @@ function formatDate(date: string) {
           <td class="px-4 py-3 text-right tabular-nums">{{ order.quantity }}</td>
           <td class="px-4 py-3">{{ order.status }}</td>
           <td class="px-4 py-3">{{ formatDate(order.dueDate) }}</td>
+          <td class="px-4 py-3">
+            <OrderActions
+              :order="order"
+              :is-busy="updatingId !== null"
+              @change-status="(status) => emit('changeStatus', order.id, status)"
+            />
+          </td>
         </tr>
       </tbody>
     </table>
