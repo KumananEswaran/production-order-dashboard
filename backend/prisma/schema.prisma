@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING     @map("Pending")
+  IN_PROGRESS @map("In Progress")
+  COMPLETED   @map("Completed")
+
+  @@map("order_status")
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  productName String      @map("product_name") @db.VarChar(200)
+  quantity    Int
+  status      OrderStatus @default(PENDING)
+  dueDate     DateTime    @map("due_date") @db.Date
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status])
+  @@index([dueDate])
+  @@map("production_orders")
+}
