@@ -8,8 +8,6 @@
     "target": "ESNext",
     // Output directory for compiled JavaScript files (only used if "noEmit" is false).
     "outDir": "./dist",
-    // Root directory for TypeScript source files.
-    "rootDir": "./src",
     // Load Node.js global types (process, Buffer, etc.).
     "types": ["node"],
     // Enable all strict type-checking options.
@@ -19,6 +17,6 @@
     // Skip checking declaration files in `node_modules` to speed up compilation.
     "skipLibCheck": true
   },
-  // Only compile files under src.
-  "include": ["src"]
+  // Type-check sources and tests; the build config narrows this to src.
+  "include": ["src", "tests"]
 }
