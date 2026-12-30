@@ -1,5 +1,6 @@
 import { prisma } from "../config/database.js";
 import type { Order } from "../generated/prisma/client.js";
+import type { NewOrder } from "./create-order.js";
 import type { ListQuery } from "./list-query.js";
 import { STATUS_LABELS } from "./order-status.js";
 
@@ -11,6 +12,10 @@ function toOrderResponse(order: Order) {
     status: STATUS_LABELS[order.status],
     dueDate: order.dueDate.toISOString().slice(0, 10),
   };
+}
+
+export async function createOrder(data: NewOrder) {
+  return toOrderResponse(await prisma.order.create({ data }));
 }
 
 export async function listOrders({ page, limit, status }: ListQuery) {
