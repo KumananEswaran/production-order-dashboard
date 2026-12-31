@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import DashboardView from '../DashboardView.vue'
 
@@ -37,6 +37,20 @@ describe('DashboardView', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     get.mockResolvedValue(respondWith([]))
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-31T12:00:00'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('marks an open order past its due date as overdue', async () => {
+    get.mockResolvedValue(respondWith([{ ...pendingOrder, dueDate: '2026-12-30' }]))
+
+    const wrapper = await mountDashboard()
+
+    expect(wrapper.get('tbody').text()).toContain('Overdue')
   })
 
   it('renders the order list', async () => {
@@ -50,8 +64,8 @@ describe('DashboardView', () => {
       'Steel Bracket',
       '500',
       'Pending',
-      '15 Jan 2027',
-      'Medium (55) Simple part',
+      '15 Jan 2027in 15 days',
+      'Medium (55) Workload: Simple part',
       'Start',
     ])
   })
@@ -59,7 +73,7 @@ describe('DashboardView', () => {
   it('requests the selected status', async () => {
     const wrapper = await mountDashboard()
 
-    await wrapper.get('select').setValue('Completed')
+    await wrapper.get('input[value="Completed"]').setValue()
 
     expect(get).toHaveBeenLastCalledWith('/orders', { params: { page: 1, status: 'Completed' } })
     expect(wrapper.text()).toContain('No orders found.')

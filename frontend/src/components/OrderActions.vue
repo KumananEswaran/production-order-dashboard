@@ -24,12 +24,12 @@ function handleClick(target: OrderStatus) {
 </script>
 
 <template>
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2 @min-[46rem]:flex-nowrap">
     <button
       v-for="(action, index) in ACTIONS[order.status]"
       :key="index"
       type="button"
-      class="rounded border border-gray-300 px-3 py-1 hover:bg-gray-50 aria-disabled:opacity-50"
+      class="btn btn-secondary"
       :aria-label="`${action.label} order ${order.id}`"
       :aria-disabled="isBusy"
       @click="handleClick(action.target)"
