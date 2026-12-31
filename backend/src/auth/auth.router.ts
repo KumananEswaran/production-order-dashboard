@@ -9,12 +9,10 @@ const COOKIE_NAME = "refreshToken";
 const COOKIE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
 function cookieOptions(): CookieOptions {
-  const isProduction = process.env.NODE_ENV === "production";
-
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
     path: "/api/auth",
   };
 }
