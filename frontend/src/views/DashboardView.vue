@@ -15,6 +15,7 @@ const store = useOrdersStore()
 const UNDO_WINDOW_MS = 8000
 
 const isFormOpen = ref(false)
+const listStart = ref<HTMLElement>()
 
 const isCountHidden = computed(() => !store.isLoading && !store.searchTerm && store.total > 0)
 
@@ -46,6 +47,12 @@ async function handleStatusChange(id: number, status: OrderStatus) {
     duration: UNDO_WINDOW_MS,
     action: { label: 'Undo', onClick: () => undoStatusChange(id, previous) },
   })
+}
+
+async function handlePageChange(page: number) {
+  await store.goToPage(page)
+  listStart.value?.scrollIntoView?.({ block: 'start' })
+  listStart.value?.focus({ preventScroll: true })
 }
 
 onMounted(store.loadOrders)
@@ -87,16 +94,18 @@ onMounted(store.loadOrders)
     </div>
 
     <template v-else-if="store.orders.length">
-      <OrderTable
-        :orders="store.orders"
-        :updating-id="store.updatingId"
-        @change-status="handleStatusChange"
-      />
+      <div ref="listStart" tabindex="-1" class="scroll-mt-3">
+        <OrderTable
+          :orders="store.orders"
+          :updating-id="store.updatingId"
+          @change-status="handleStatusChange"
+        />
+      </div>
       <OrderPagination
         v-if="store.totalPages > 1"
         :page="store.page"
         :total-pages="store.totalPages"
-        @change="store.goToPage"
+        @change="handlePageChange"
       />
     </template>
   </main>

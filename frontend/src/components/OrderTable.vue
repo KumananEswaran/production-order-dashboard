@@ -33,12 +33,19 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
       </thead>
       <tbody role="rowgroup">
         <tr v-for="order in orders" :key="order.id" role="row">
-          <td role="cell" data-label="Order ID" class="text-ink-2 font-mono">{{ order.id }}</td>
-          <td role="cell" data-label="Product Name" class="font-medium">{{ order.productName }}</td>
-          <td role="cell" data-label="Quantity" class="font-mono @min-[46rem]:text-right">
+          <td role="cell" data-label="Order ID" class="id text-ink-2 font-mono">{{ order.id }}</td>
+          <td role="cell" data-label="Product Name" class="name font-medium">
+            {{ order.productName }}
+          </td>
+          <td
+            role="cell"
+            :data-unit="order.quantity === 1 ? 'unit' : 'units'"
+            data-label="Quantity"
+            class="quantity font-mono @min-[46rem]:text-right"
+          >
             {{ order.quantity }}
           </td>
-          <td role="cell" data-label="Status">
+          <td role="cell" data-label="Status" class="status">
             <span
               class="inline-block rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap"
               :class="STATUS_STYLES[order.status]"
@@ -46,10 +53,15 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
               {{ order.status }}
             </span>
           </td>
-          <td role="cell" data-label="Due Date">
+          <td role="cell" data-label="Due Date" class="due">
             <DueDate :date="order.dueDate" :is-done="order.status === 'Completed'" />
           </td>
-          <td role="cell" data-label="Priority" class="wide">
+          <td
+            role="cell"
+            data-label="Priority"
+            class="wide priority"
+            :data-empty="order.priorityScore === null || undefined"
+          >
             <PriorityBadge
               :score="order.priorityScore"
               :reason="order.priorityReason"

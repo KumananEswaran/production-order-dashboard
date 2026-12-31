@@ -163,12 +163,77 @@
   }
 
   @container (width < 30rem) {
-    .orders td.actions {
-      @apply border-rule border-t pt-3;
+    .orders tbody tr {
+      @apply flex flex-wrap items-baseline gap-x-1.5 gap-y-1;
     }
 
-    .orders td.actions::before {
+    .orders td::before {
       display: none;
+    }
+
+    .orders td.name {
+      @apply order-1 text-base font-semibold;
+      flex: 0 0 calc(100% - 7.375rem);
+    }
+
+    .orders td.status {
+      @apply order-2 text-right;
+      flex: 0 0 7rem;
+    }
+
+    .orders td.id {
+      @apply order-3 text-xs;
+    }
+
+    .orders td.quantity {
+      @apply text-ink-2 order-4 text-xs;
+    }
+
+    .orders td.id::before {
+      @apply inline;
+      content: '#';
+      content: '#' / '';
+    }
+
+    .orders td.quantity::before {
+      @apply mr-1.5 inline;
+      content: '·';
+      content: '·' / '';
+    }
+
+    .orders td.quantity::after {
+      content: ' ' attr(data-unit);
+    }
+
+    .orders td.due {
+      @apply order-5 basis-full;
+    }
+
+    .orders td.due span {
+      @apply inline! text-xs;
+    }
+
+    .orders td.due span + span::before {
+      content: ' · ';
+      content: ' · ' / '';
+    }
+
+    .orders td.priority {
+      @apply order-6 basis-full;
+    }
+
+    .orders td.priority span.block {
+      @apply ml-1.5 inline!;
+    }
+
+    .orders td.priority[data-empty]::before {
+      @apply mr-1.5 inline;
+      content: 'Priority:';
+      content: 'Priority:' / '';
+    }
+
+    .orders td.actions {
+      @apply border-rule order-7 mt-2 basis-full border-t pt-3;
     }
   }
 

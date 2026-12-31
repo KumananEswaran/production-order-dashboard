@@ -98,6 +98,20 @@ describe('DashboardView', () => {
     expect(wrapper.text()).toContain('No orders match “pump”.')
   })
 
+  it('returns to the top of the list when the page changes', async () => {
+    const meta = { page: 1, limit: 20, total: 21, totalPages: 2 }
+    get.mockResolvedValue({ data: { data: [pendingOrder], meta } })
+    const scrollIntoView = vi.fn<() => void>()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const wrapper = await mountDashboard()
+
+    await wrapper.get('nav button:last-child').trigger('click')
+    await flushPromises()
+
+    expect(get).toHaveBeenLastCalledWith('/orders', { params: { page: 2 } })
+    expect(scrollIntoView).toHaveBeenCalledOnce()
+  })
+
   it('shows an error and retries', async () => {
     get.mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountDashboard()
