@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app.js";
 import { request } from "./request.js";
 
-const order = vi.hoisted(() => ({ findMany: vi.fn(), count: vi.fn() }));
+const order = vi.hoisted(() => ({ findMany: vi.fn(), groupBy: vi.fn() }));
 
 vi.mock("../src/config/database.js", () => ({ prisma: { order } }));
 
@@ -10,11 +10,11 @@ describe("GET /api/orders", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     order.findMany.mockResolvedValue([]);
-    order.count.mockResolvedValue(0);
+    order.groupBy.mockResolvedValue([]);
   });
 
   it("returns formatted orders with pagination details", async () => {
-    order.findMany.mockResolvedValue([
+    order.findMany.mockResolvedValueOnce([
       {
         id: 7,
         productName: "Steel Bracket",
@@ -25,7 +25,10 @@ describe("GET /api/orders", () => {
         aiReason: "Simple part",
       },
     ]);
-    order.count.mockResolvedValue(41);
+    order.groupBy.mockResolvedValue([
+      { status: "IN_PROGRESS", _count: 30 },
+      { status: "COMPLETED", _count: 11 },
+    ]);
 
     const res = await request(app).get("/api/orders");
 
@@ -43,7 +46,13 @@ describe("GET /api/orders", () => {
           isEstimate: false,
         },
       ],
-      meta: { page: 1, limit: 20, total: 41, totalPages: 3 },
+      meta: {
+        page: 1,
+        limit: 20,
+        total: 41,
+        totalPages: 3,
+        counts: { Pending: 0, "In Progress": 30, Completed: 11 },
+      },
     });
   });
 
@@ -52,10 +61,28 @@ describe("GET /api/orders", () => {
 
     expect(order.findMany).toHaveBeenCalledWith({
       where: { status: "IN_PROGRESS" },
-      orderBy: { id: "desc" },
+      orderBy: [{ dueDate: "asc" }, { id: "asc" }],
       skip: 20,
       take: 10,
     });
+  });
+
+  it("lists open orders by due date, then completed ones", async () => {
+    order.groupBy.mockResolvedValue([
+      { status: "PENDING", _count: 12 },
+      { status: "COMPLETED", _count: 30 },
+    ]);
+    order.findMany.mockResolvedValueOnce([
+      { id: 1, status: "PENDING", dueDate: new Date("2027-01-15") },
+      { id: 2, status: "PENDING", dueDate: new Date("2027-01-16") },
+    ]);
+
+    await request(app).get("/api/orders?page=2&limit=10");
+
+    expect(order.findMany.mock.calls).toEqual([
+      [expect.objectContaining({ where: { status: { not: "COMPLETED" } }, skip: 10, take: 10 })],
+      [expect.objectContaining({ where: { status: "COMPLETED" }, skip: 0, take: 8 })],
+    ]);
   });
 
   it.each(["page=0", "page=abc", "limit=101", "status=Done", "page=1&page=2"])(
