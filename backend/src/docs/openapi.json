@@ -1,0 +1,297 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Production Order Dashboard API",
+    "version": "1.0.0",
+    "description": "Log in with POST /auth/login, copy the accessToken, then paste it under Authorize. Access tokens last 15 minutes."
+  },
+  "servers": [{ "url": "/api" }],
+  "tags": [{ "name": "Auth" }, { "name": "Orders" }],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Log in",
+        "description": "Returns an access token and sets the refresh token as an httpOnly cookie.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/AccessToken" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Get a new access token",
+        "description": "Uses the refresh token cookie set at login.",
+        "security": [{ "refreshCookie": [] }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AccessToken" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Log out",
+        "security": [],
+        "responses": { "204": { "description": "The refresh token cookie is cleared" } }
+      }
+    },
+    "/orders": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "List orders",
+        "description": "Open orders come first, soonest due date first, then completed orders, latest due date first.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Status" }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a product name, or an exact order ID",
+            "schema": { "type": "string", "maxLength": 200 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of orders",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OrderList" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Create an order",
+        "description": "New orders start as Pending. The AI workload score is added shortly after.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NewOrder" } }
+          }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Order" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/orders/{id}": {
+      "patch": {
+        "tags": ["Orders"],
+        "summary": "Change an order's status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StatusUpdate" } }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Order" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/orders/recommendation": {
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Ask AI what to work on next",
+        "description": "Picks up to 3 orders from the 20 open orders due soonest.",
+        "responses": {
+          "200": {
+            "description": "Recommended orders, empty when nothing is open",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Recommendations" } }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" },
+      "refreshCookie": { "type": "apiKey", "in": "cookie", "name": "refreshToken" }
+    },
+    "schemas": {
+      "Credentials": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "format": "password" }
+        }
+      },
+      "Status": { "type": "string", "enum": ["Pending", "In Progress", "Completed"] },
+      "StatusUpdate": {
+        "type": "object",
+        "required": ["status"],
+        "properties": { "status": { "$ref": "#/components/schemas/Status" } }
+      },
+      "NewOrder": {
+        "type": "object",
+        "required": ["productName", "quantity", "dueDate"],
+        "properties": {
+          "productName": { "type": "string", "maxLength": 200, "example": "Steel bracket" },
+          "quantity": { "type": "integer", "minimum": 1, "maximum": 2147483647, "example": 250 },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Today or later (UTC)",
+            "example": "2030-01-31"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "productName": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "dueDate": { "type": "string", "format": "date" },
+          "priorityScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "nullable": true,
+            "description": "Urgency plus workload; null once completed"
+          },
+          "priorityReason": { "type": "string", "nullable": true },
+          "isEstimate": {
+            "type": "boolean",
+            "description": "True while the workload comes from quantity instead of AI"
+          }
+        }
+      },
+      "OrderList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Order" } },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": { "type": "integer" },
+              "limit": { "type": "integer" },
+              "total": { "type": "integer" },
+              "totalPages": { "type": "integer" },
+              "counts": {
+                "type": "object",
+                "description": "All orders by status, ignoring search and filter",
+                "properties": {
+                  "Pending": { "type": "integer" },
+                  "In Progress": { "type": "integer" },
+                  "Completed": { "type": "integer" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Recommendations": {
+        "type": "object",
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": { "type": "integer" },
+                "productName": { "type": "string" },
+                "reason": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } }
+      }
+    },
+    "responses": {
+      "AccessToken": {
+        "description": "A new access token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "accessToken": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "Order": {
+        "description": "The saved order",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Order" } }
+        }
+      },
+      "BadRequest": {
+        "description": "Invalid input",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, invalid or expired credentials",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "NotFound": {
+        "description": "No such order",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "Unavailable": {
+        "description": "The AI service could not answer",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      }
+    }
+  }
+}

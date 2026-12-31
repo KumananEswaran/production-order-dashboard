@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import { authRouter } from "./auth/auth.router.js";
 import { requireAuth } from "./auth/require-auth.js";
+import { docsRouter } from "./docs/docs.router.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { ordersRouter } from "./orders/orders.router.js";
 
@@ -12,6 +13,7 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", creden
 app.use(express.json());
 app.use(cookieParser());
 
+app.use("/api/docs", docsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/orders", requireAuth, ordersRouter);
 
