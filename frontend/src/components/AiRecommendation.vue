@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isAxiosError } from 'axios'
 import { ref } from 'vue'
 
 import { api } from '@/api'
@@ -6,19 +7,21 @@ import type { Recommendation } from '@/types/order'
 
 const recommendations = ref<Recommendation[] | null>(null)
 const isLoading = ref(false)
-const hasError = ref(false)
+const errorMessage = ref('')
+const UNAVAILABLE = 'The AI recommendation is unavailable right now. Please try again.'
 
 async function handleClick() {
   if (isLoading.value) return
   isLoading.value = true
-  hasError.value = false
+  errorMessage.value = ''
   recommendations.value = null
 
   try {
     const { data } = await api.post<{ recommendations: Recommendation[] }>('/orders/recommendation')
     recommendations.value = data.recommendations
-  } catch {
-    hasError.value = true
+  } catch (error) {
+    const message = isAxiosError(error) ? error.response?.data?.error : undefined
+    errorMessage.value = message ?? UNAVAILABLE
   } finally {
     isLoading.value = false
   }
@@ -35,9 +38,7 @@ async function handleClick() {
     {{ isLoading ? 'Thinking…' : 'What should we work on first?' }}
   </button>
 
-  <p v-if="hasError" role="alert" class="alert order-last w-full">
-    The AI recommendation is unavailable right now. Please try again.
-  </p>
+  <p v-if="errorMessage" role="alert" class="alert order-last w-full">{{ errorMessage }}</p>
 
   <div aria-live="polite" class="order-last w-full empty:-mt-3">
     <section v-if="recommendations" class="panel border-accent/40 p-3" aria-label="AI suggestion">

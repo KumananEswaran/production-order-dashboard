@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { recommendationLimiter } from "../middleware/rate-limit.js";
 import { parseNewOrder } from "./create-order.js";
 import { parseListQuery } from "./list-query.js";
 import { createOrder, listOrders, updateOrderStatus } from "./orders.service.js";
@@ -15,7 +16,7 @@ ordersRouter.post("/", async (req, res) => {
   res.status(201).json(await createOrder(parseNewOrder(req.body)));
 });
 
-ordersRouter.post("/recommendation", async (_req, res) => {
+ordersRouter.post("/recommendation", recommendationLimiter, async (_req, res) => {
   res.json(await recommendOrders());
 });
 

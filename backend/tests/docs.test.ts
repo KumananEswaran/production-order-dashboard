@@ -19,6 +19,7 @@ describe("API docs", () => {
     );
 
     expect(routes.sort()).toEqual([
+      "GET /health",
       "GET /orders",
       "PATCH /orders/{id}",
       "POST /auth/login",
