@@ -13,6 +13,12 @@ export interface Order {
 
 export type NewOrder = Pick<Order, 'productName' | 'quantity' | 'dueDate'>
 
+export interface Recommendation {
+  orderId: number
+  productName: string
+  reason: string
+}
+
 export interface OrderPage {
   data: Order[]
   meta: {

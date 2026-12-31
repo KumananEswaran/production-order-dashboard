@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import AiRecommendation from '@/components/AiRecommendation.vue'
 import OrderForm from '@/components/OrderForm.vue'
 import OrderPagination from '@/components/OrderPagination.vue'
 import OrderTable from '@/components/OrderTable.vue'
@@ -35,6 +36,8 @@ onMounted(store.loadOrders)
     <h1 class="text-2xl font-semibold">Production Orders</h1>
 
     <OrderForm />
+
+    <AiRecommendation />
 
     <label class="flex items-center gap-2 text-sm">
       Status
