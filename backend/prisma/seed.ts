@@ -1,34 +1,7 @@
 import bcrypt from "bcryptjs";
 import "dotenv/config";
 import { prisma } from "../src/config/database.js";
-import { OrderStatus } from "../src/generated/prisma/client.js";
-
-const orders = [
-  {
-    productName: "Steel Bracket",
-    quantity: 500,
-    status: OrderStatus.PENDING,
-    dueDate: new Date("2027-01-15"),
-  },
-  {
-    productName: "Hydraulic Pump",
-    quantity: 40,
-    status: OrderStatus.IN_PROGRESS,
-    dueDate: new Date("2027-01-08"),
-  },
-  {
-    productName: "Control Panel",
-    quantity: 12,
-    status: OrderStatus.COMPLETED,
-    dueDate: new Date("2026-12-20"),
-  },
-  {
-    productName: "Aluminium Housing",
-    quantity: 250,
-    status: OrderStatus.PENDING,
-    dueDate: new Date("2027-02-01"),
-  },
-];
+import { buildSeedOrders } from "./seed-orders.js";
 
 const demoUser = {
   email: process.env.DEMO_EMAIL || "demo@test.com",
@@ -53,7 +26,7 @@ async function seedOrders(): Promise<void> {
     return;
   }
 
-  const { count } = await prisma.order.createMany({ data: orders });
+  const { count } = await prisma.order.createMany({ data: buildSeedOrders() });
   console.log(`Seeded ${count} orders`);
 }
 
