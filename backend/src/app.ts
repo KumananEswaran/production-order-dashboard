@@ -15,6 +15,9 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", creden
 app.use(express.json());
 app.use(cookieParser());
 
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
 app.use("/api/docs", docsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/orders", requireAuth, ordersRouter);
