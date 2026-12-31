@@ -16,6 +16,7 @@ export const useOrdersStore = defineStore('orders', () => {
   const isLoading = ref(false)
   const hasError = ref(false)
   const updatingId = ref<number | null>(null)
+  const searchTerm = ref('')
   let latestRequest = 0
 
   async function loadOrders() {
@@ -24,7 +25,11 @@ export const useOrdersStore = defineStore('orders', () => {
     hasError.value = false
 
     try {
-      const params = { page: page.value, status: statusFilter.value || undefined }
+      const params = {
+        page: page.value,
+        status: statusFilter.value || undefined,
+        search: searchTerm.value || undefined,
+      }
       const { data } = await api.get<OrderPage>('/orders', { params })
       if (request !== latestRequest) return
 
@@ -51,8 +56,14 @@ export const useOrdersStore = defineStore('orders', () => {
     return goToPage(1)
   }
 
+  function searchOrders(term: string) {
+    searchTerm.value = term
+    return goToPage(1)
+  }
+
   async function createOrder(order: NewOrder) {
     await api.post('/orders', order)
+    searchTerm.value = ''
     await filterByStatus('')
     setTimeout(loadOrders, AI_SCORE_DELAY_MS)
   }
@@ -87,6 +98,8 @@ export const useOrdersStore = defineStore('orders', () => {
     totalPages,
     counts,
     statusFilter,
+    searchTerm,
+    searchOrders,
     isLoading,
     hasError,
     loadOrders,

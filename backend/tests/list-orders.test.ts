@@ -85,7 +85,21 @@ describe("GET /api/orders", () => {
     ]);
   });
 
-  it.each(["page=0", "page=abc", "limit=101", "status=Done", "page=1&page=2"])(
+  it("searches by product name or order ID and keeps overall counts", async () => {
+    order.groupBy
+      .mockResolvedValueOnce([{ status: "PENDING", _count: 40 }])
+      .mockResolvedValueOnce([{ status: "PENDING", _count: 1 }]);
+
+    const res = await request(app).get("/api/orders?search=%2012%20");
+
+    expect(res.body.meta).toMatchObject({ total: 1, counts: { Pending: 40 } });
+    expect(order.findMany.mock.calls[0]?.[0].where).toEqual({
+      OR: [{ productName: { contains: "12", mode: "insensitive" } }, { id: 12 }],
+      status: { not: "COMPLETED" },
+    });
+  });
+
+  it.each(["page=0", "page=abc", "limit=101", "status=Done", "page=1&page=2", "search=a&search=b"])(
     "rejects %s with a 400",
     async (query) => {
       const res = await request(app).get(`/api/orders?${query}`);

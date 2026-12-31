@@ -86,6 +86,18 @@ describe('DashboardView', () => {
     expect(wrapper.text()).toContain('No orders found.')
   })
 
+  it('searches after the user stops typing', async () => {
+    const wrapper = await mountDashboard()
+    vi.useFakeTimers()
+
+    await wrapper.get('input[type="search"]').setValue('pump')
+    expect(get).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(get).toHaveBeenLastCalledWith('/orders', { params: { page: 1, search: 'pump' } })
+    expect(wrapper.text()).toContain('No orders match “pump”.')
+  })
+
   it('shows an error and retries', async () => {
     get.mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountDashboard()

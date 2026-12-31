@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import AiRecommendation from '@/components/AiRecommendation.vue'
 import OrderForm from '@/components/OrderForm.vue'
 import OrderPagination from '@/components/OrderPagination.vue'
+import OrderSearch from '@/components/OrderSearch.vue'
 import OrderTable from '@/components/OrderTable.vue'
 import StatusFilter from '@/components/StatusFilter.vue'
 import { useOrdersStore } from '@/stores/orders'
@@ -15,11 +16,12 @@ const UNDO_WINDOW_MS = 8000
 
 const isFormOpen = ref(false)
 
-const hasResults = computed(() => !store.isLoading && store.total > 0)
+const isCountHidden = computed(() => !store.isLoading && !store.searchTerm && store.total > 0)
 
 const statusMessage = computed(() => {
   if (store.isLoading) return 'Loading orders…'
   if (store.hasError) return ''
+  if (store.total === 0 && store.searchTerm) return `No orders match “${store.searchTerm}”.`
   if (store.total === 0) return 'No orders found.'
   return `${store.total} ${store.total === 1 ? 'order' : 'orders'}`
 })
@@ -73,7 +75,9 @@ onMounted(store.loadOrders)
       @change="store.filterByStatus"
     />
 
-    <p role="status" class="text-ink-2 text-sm" :class="{ 'sr-only': hasResults }">
+    <OrderSearch :term="store.searchTerm" @search="store.searchOrders" />
+
+    <p role="status" class="text-ink-2 text-sm" :class="{ 'sr-only': isCountHidden }">
       {{ statusMessage }}
     </p>
 
