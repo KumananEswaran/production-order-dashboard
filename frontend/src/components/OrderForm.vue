@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { isAxiosError } from 'axios'
 import { ref } from 'vue'
+import { toast } from 'vue-sonner'
 
 import { useOrdersStore } from '@/stores/orders'
 
@@ -11,7 +12,6 @@ const quantity = ref<number | ''>('')
 const dueDate = ref('')
 const isSaving = ref(false)
 const errorMessage = ref('')
-const successMessage = ref('')
 
 function readError(error: unknown): string {
   const message = isAxiosError(error) ? error.response?.data?.error : undefined
@@ -28,7 +28,6 @@ async function handleSubmit() {
   if (isSaving.value) return
   isSaving.value = true
   errorMessage.value = ''
-  successMessage.value = ''
 
   try {
     await store.createOrder({
@@ -37,7 +36,7 @@ async function handleSubmit() {
       dueDate: dueDate.value,
     })
     resetFields()
-    successMessage.value = 'Order created.'
+    toast.success('Order created.')
   } catch (error) {
     errorMessage.value = readError(error)
   } finally {
@@ -72,6 +71,5 @@ async function handleSubmit() {
     </form>
 
     <p v-if="errorMessage" role="alert" class="alert mt-3">{{ errorMessage }}</p>
-    <p aria-live="polite" class="text-success mt-2 text-sm empty:mt-0">{{ successMessage }}</p>
   </section>
 </template>

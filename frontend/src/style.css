@@ -92,6 +92,13 @@
   }
 }
 
+[data-sonner-toaster][data-sonner-theme='dark'] {
+  --normal-bg: var(--paper-2);
+  --normal-text: var(--ink);
+  --normal-border: var(--rule-strong);
+  font-family: var(--sans);
+}
+
 @layer components {
   .orders {
     container-type: inline-size;

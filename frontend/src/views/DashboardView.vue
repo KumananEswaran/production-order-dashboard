@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { toast } from 'vue-sonner'
 
 import AiRecommendation from '@/components/AiRecommendation.vue'
 import OrderForm from '@/components/OrderForm.vue'
@@ -10,7 +11,8 @@ import { useOrdersStore } from '@/stores/orders'
 import type { OrderStatus } from '@/types/order'
 
 const store = useOrdersStore()
-const announcement = ref('')
+const UNDO_WINDOW_MS = 8000
+
 const isFormOpen = ref(false)
 
 const hasResults = computed(() => !store.isLoading && store.total > 0)
@@ -22,10 +24,26 @@ const statusMessage = computed(() => {
   return `${store.total} ${store.total === 1 ? 'order' : 'orders'}`
 })
 
-async function handleStatusChange(id: number, status: OrderStatus) {
-  announcement.value = ''
+async function changeStatus(id: number, status: OrderStatus) {
   const isUpdated = await store.updateStatus(id, status)
-  if (isUpdated) announcement.value = `Order ${id} is now ${status}.`
+  if (!isUpdated) toast.error(`Could not update order ${id}.`)
+  return isUpdated
+}
+
+async function undoStatusChange(id: number, previous: OrderStatus) {
+  if (!(await changeStatus(id, previous))) return
+  toast.success(`Order ${id} is back to ${previous}.`)
+  await store.loadOrders()
+}
+
+async function handleStatusChange(id: number, status: OrderStatus) {
+  const previous = store.orders.find((order) => order.id === id)?.status
+  if (!(await changeStatus(id, status)) || !previous) return
+
+  toast.success(`Order ${id} is now ${status}.`, {
+    duration: UNDO_WINDOW_MS,
+    action: { label: 'Undo', onClick: () => undoStatusChange(id, previous) },
+  })
 }
 
 onMounted(store.loadOrders)
@@ -58,8 +76,6 @@ onMounted(store.loadOrders)
     <p role="status" class="text-ink-2 text-sm" :class="{ 'sr-only': hasResults }">
       {{ statusMessage }}
     </p>
-    <p aria-live="polite" class="sr-only">{{ announcement }}</p>
-    <p v-if="store.updateError" role="alert" class="alert">{{ store.updateError }}</p>
 
     <div v-if="store.hasError" role="alert" class="alert flex flex-col items-start gap-3">
       <p>Could not load orders.</p>

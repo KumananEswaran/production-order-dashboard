@@ -11,6 +11,13 @@ const { get, patch } = vi.hoisted(() => ({
 
 vi.mock('@/api', () => ({ api: { get, patch } }))
 
+const toast = vi.hoisted(() => ({
+  success: vi.fn<(message: string, options?: { action: { onClick: () => void } }) => void>(),
+  error: vi.fn<(message: string) => void>(),
+}))
+
+vi.mock('vue-sonner', () => ({ toast }))
+
 const pendingOrder = {
   id: 7,
   productName: 'Steel Bracket',
@@ -103,7 +110,20 @@ describe('DashboardView', () => {
       'Pause',
       'Complete',
     ])
-    expect(wrapper.text()).toContain('Order 7 is now In Progress.')
+    expect(toast.success).toHaveBeenCalledWith('Order 7 is now In Progress.', expect.anything())
+  })
+
+  it('restores the previous status when Undo is chosen', async () => {
+    get.mockResolvedValue(respondWith([pendingOrder]))
+    patch.mockResolvedValue({ data: { ...pendingOrder, status: 'In Progress' } })
+    const wrapper = await mountDashboard()
+    await wrapper.get('tbody button').trigger('click')
+    await flushPromises()
+
+    toast.success.mock.calls[0]?.[1]?.action.onClick()
+    await flushPromises()
+
+    expect(patch).toHaveBeenLastCalledWith('/orders/7', { status: 'Pending' })
   })
 
   it('keeps the status and shows a message when the update fails', async () => {
@@ -114,7 +134,7 @@ describe('DashboardView', () => {
     await wrapper.get('tbody button').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[role="alert"]').text()).toBe('Could not update order 7.')
+    expect(toast.error).toHaveBeenCalledWith('Could not update order 7.')
     expect(wrapper.get('tbody button').text()).toBe('Start')
   })
 })

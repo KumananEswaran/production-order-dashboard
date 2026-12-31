@@ -16,7 +16,6 @@ export const useOrdersStore = defineStore('orders', () => {
   const isLoading = ref(false)
   const hasError = ref(false)
   const updatingId = ref<number | null>(null)
-  const updateError = ref('')
   let latestRequest = 0
 
   async function loadOrders() {
@@ -67,7 +66,6 @@ export const useOrdersStore = defineStore('orders', () => {
   async function updateStatus(id: number, status: OrderStatus) {
     if (updatingId.value !== null) return false
     updatingId.value = id
-    updateError.value = ''
 
     try {
       const { data } = await api.patch<Order>(`/orders/${id}`, { status })
@@ -76,7 +74,6 @@ export const useOrdersStore = defineStore('orders', () => {
       if (statusFilter.value) await loadOrders()
       return true
     } catch {
-      updateError.value = `Could not update order ${id}.`
       return false
     } finally {
       updatingId.value = null
@@ -97,7 +94,6 @@ export const useOrdersStore = defineStore('orders', () => {
     filterByStatus,
     createOrder,
     updatingId,
-    updateError,
     updateStatus,
   }
 })
