@@ -8,9 +8,18 @@ export interface Order {
   quantity: number
   status: OrderStatus
   dueDate: string
+  priorityScore: number | null
+  priorityReason: string | null
+  isEstimate: boolean
 }
 
 export type NewOrder = Pick<Order, 'productName' | 'quantity' | 'dueDate'>
+
+export interface Recommendation {
+  orderId: number
+  productName: string
+  reason: string
+}
 
 export interface OrderPage {
   data: Order[]
