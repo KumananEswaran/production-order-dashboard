@@ -8,6 +8,7 @@ export interface Order {
   quantity: number
   status: OrderStatus
   dueDate: string
+  priorityScore: number | null
 }
 
 export type NewOrder = Pick<Order, 'productName' | 'quantity' | 'dueDate'>

@@ -25,7 +25,7 @@ describe("POST /api/orders", () => {
       .send({ ...validBody, productName: "  Gear Box  ", status: "Completed" });
 
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ id: 9, status: "Pending", ...validBody });
+    expect(res.body).toEqual({ id: 9, status: "Pending", ...validBody, priorityScore: 1 });
     expect(order.create).toHaveBeenCalledWith({
       data: { productName: "Gear Box", quantity: 25, dueDate: new Date("2027-03-01") },
     });

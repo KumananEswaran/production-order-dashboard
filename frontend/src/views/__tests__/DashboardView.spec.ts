@@ -17,6 +17,7 @@ const pendingOrder = {
   quantity: 500,
   status: 'Pending',
   dueDate: '2027-01-15',
+  priorityScore: 55,
 }
 
 function respondWith(data: object[]) {
@@ -42,7 +43,15 @@ describe('DashboardView', () => {
     const wrapper = await mountDashboard()
 
     const cells = wrapper.findAll('tbody td').map((cell) => cell.text())
-    expect(cells).toEqual(['7', 'Steel Bracket', '500', 'Pending', '15 Jan 2027', 'Start'])
+    expect(cells).toEqual([
+      '7',
+      'Steel Bracket',
+      '500',
+      'Pending',
+      '15 Jan 2027',
+      'Medium (55)',
+      'Start',
+    ])
   })
 
   it('requests the selected status', async () => {

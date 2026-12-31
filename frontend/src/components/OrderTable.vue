@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import OrderActions from '@/components/OrderActions.vue'
+import PriorityBadge from '@/components/PriorityBadge.vue'
 import type { Order, OrderStatus } from '@/types/order'
 
 defineProps<{ orders: Order[]; updatingId: number | null }>()
@@ -30,6 +31,7 @@ function formatDate(date: string) {
           <th scope="col" class="px-4 py-3 text-right">Quantity</th>
           <th scope="col" class="px-4 py-3">Status</th>
           <th scope="col" class="px-4 py-3">Due Date</th>
+          <th scope="col" class="px-4 py-3">Priority</th>
           <th scope="col" class="px-4 py-3">Actions</th>
         </tr>
       </thead>
@@ -40,6 +42,7 @@ function formatDate(date: string) {
           <td class="px-4 py-3 text-right tabular-nums">{{ order.quantity }}</td>
           <td class="px-4 py-3">{{ order.status }}</td>
           <td class="px-4 py-3">{{ formatDate(order.dueDate) }}</td>
+          <td class="px-4 py-3"><PriorityBadge :score="order.priorityScore" /></td>
           <td class="px-4 py-3">
             <OrderActions
               :order="order"

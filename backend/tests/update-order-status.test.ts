@@ -24,7 +24,12 @@ describe("PATCH /api/orders/:id", () => {
     const res = await request(app).patch("/api/orders/7").send({ status: "In Progress" });
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ...storedOrder, status: "In Progress", dueDate: "2027-01-15" });
+    expect(res.body).toEqual({
+      ...storedOrder,
+      status: "In Progress",
+      dueDate: "2027-01-15",
+      priorityScore: expect.any(Number),
+    });
     expect(order.updateManyAndReturn).toHaveBeenCalledWith({
       where: { id: 7 },
       data: { status: "IN_PROGRESS" },

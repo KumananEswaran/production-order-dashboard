@@ -36,6 +36,7 @@ describe("GET /api/orders", () => {
           quantity: 500,
           status: "In Progress",
           dueDate: "2027-01-15",
+          priorityScore: expect.any(Number),
         },
       ],
       meta: { page: 1, limit: 20, total: 41, totalPages: 3 },

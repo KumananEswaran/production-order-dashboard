@@ -5,6 +5,7 @@ import type { OrderStatus } from "../generated/prisma/enums.js";
 import type { NewOrder } from "./create-order.js";
 import type { ListQuery } from "./list-query.js";
 import { STATUS_LABELS } from "./order-status.js";
+import { priorityScore } from "./priority.js";
 
 function toOrderResponse(order: Order) {
   return {
@@ -13,6 +14,7 @@ function toOrderResponse(order: Order) {
     quantity: order.quantity,
     status: STATUS_LABELS[order.status],
     dueDate: order.dueDate.toISOString().slice(0, 10),
+    priorityScore: priorityScore(order),
   };
 }
 
