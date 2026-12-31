@@ -6,6 +6,10 @@ const { findMany, askForJson } = vi.hoisted(() => ({ findMany: vi.fn(), askForJs
 
 vi.mock("../src/config/database.js", () => ({ prisma: { order: { findMany } } }));
 vi.mock("../src/ai/openai.js", () => ({ askForJson }));
+vi.mock("../src/middleware/rate-limit.js", () => {
+  const skip = (_req: unknown, _res: unknown, next: () => void) => next();
+  return { loginLimiters: [skip], recommendationLimiter: skip };
+});
 
 const order = {
   id: 2,

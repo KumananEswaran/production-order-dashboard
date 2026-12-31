@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { Router, type CookieOptions } from "express";
 import { prisma } from "../config/database.js";
 import { HttpError } from "../errors/http-error.js";
+import { loginLimiters } from "../middleware/rate-limit.js";
 import { signToken, verifyToken } from "./tokens.js";
 
 const COOKIE_NAME = "refreshToken";
@@ -35,6 +36,7 @@ async function findUserByCredentials(body: unknown) {
 }
 
 export const authRouter = Router();
+authRouter.use("/login", loginLimiters);
 
 authRouter.post("/login", async (req, res) => {
   const { id } = await findUserByCredentials(req.body);

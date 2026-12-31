@@ -13,7 +13,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Log in",
-        "description": "Returns an access token and sets the refresh token as an httpOnly cookie.",
+        "description": "Returns an access token and sets the refresh token as an httpOnly cookie. Failed logins are limited to 5 per email and 10 per IP address every 15 minutes.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -24,7 +24,8 @@
         "responses": {
           "200": { "$ref": "#/components/responses/AccessToken" },
           "400": { "$ref": "#/components/responses/BadRequest" },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
     },
@@ -134,7 +135,7 @@
       "post": {
         "tags": ["Orders"],
         "summary": "Ask AI what to work on next",
-        "description": "Picks up to 3 orders from the 20 open orders due soonest.",
+        "description": "Picks up to 3 orders from the 20 open orders due soonest. Limited to 5 requests a minute.",
         "responses": {
           "200": {
             "description": "Recommended orders, empty when nothing is open",
@@ -143,6 +144,7 @@
             }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
           "503": { "$ref": "#/components/responses/Unavailable" }
         }
       }
@@ -276,6 +278,12 @@
       },
       "Unauthorized": {
         "description": "Missing, invalid or expired credentials",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Rate limit reached",
         "content": {
           "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
         }
