@@ -75,6 +75,10 @@
     @apply bg-accent border-accent text-accent-ink hover:bg-accent-hover;
   }
 
+  .btn-tinted {
+    @apply bg-accent-soft border-accent text-accent-hover hover:bg-accent hover:text-accent-ink;
+  }
+
   .btn-secondary {
     @apply bg-surface border-rule-strong text-ink hover:bg-paper-2;
   }
@@ -155,6 +159,16 @@
 
     .orders td.wide {
       @apply col-span-2;
+    }
+  }
+
+  @container (width < 30rem) {
+    .orders td.actions {
+      @apply border-rule border-t pt-3;
+    }
+
+    .orders td.actions::before {
+      display: none;
     }
   }
 

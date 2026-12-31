@@ -56,7 +56,7 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
               :is-estimate="order.isEstimate"
             />
           </td>
-          <td role="cell" data-label="Actions" class="wide">
+          <td role="cell" data-label="Actions" class="wide actions">
             <OrderActions
               :order="order"
               :is-busy="updatingId !== null"

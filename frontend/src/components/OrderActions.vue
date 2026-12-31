@@ -4,13 +4,14 @@ import type { Order, OrderStatus } from '@/types/order'
 interface StatusAction {
   label: string
   target: OrderStatus
+  isForward?: boolean
 }
 
 const ACTIONS: Record<OrderStatus, StatusAction[]> = {
-  Pending: [{ label: 'Start', target: 'In Progress' }],
+  Pending: [{ label: 'Start', target: 'In Progress', isForward: true }],
   'In Progress': [
     { label: 'Pause', target: 'Pending' },
-    { label: 'Complete', target: 'Completed' },
+    { label: 'Complete', target: 'Completed', isForward: true },
   ],
   Completed: [{ label: 'Reopen', target: 'In Progress' }],
 }
@@ -29,7 +30,8 @@ function handleClick(target: OrderStatus) {
       v-for="(action, index) in ACTIONS[order.status]"
       :key="index"
       type="button"
-      class="btn btn-secondary"
+      class="btn flex-1 @min-[30rem]:flex-none"
+      :class="action.isForward ? 'btn-tinted' : 'btn-secondary'"
       :aria-label="`${action.label} order ${order.id}`"
       :aria-disabled="isBusy"
       @click="handleClick(action.target)"
