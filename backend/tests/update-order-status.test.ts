@@ -1,6 +1,6 @@
-import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app.js";
+import { request } from "./request.js";
 
 const order = vi.hoisted(() => ({ updateManyAndReturn: vi.fn() }));
 

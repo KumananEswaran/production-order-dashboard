@@ -1,6 +1,6 @@
-import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app.js";
+import { request } from "./request.js";
 
 const { findMany, askForJson } = vi.hoisted(() => ({ findMany: vi.fn(), askForJson: vi.fn() }));
 
