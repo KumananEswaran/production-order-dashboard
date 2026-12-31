@@ -2,9 +2,13 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app.js";
 
-const order = vi.hoisted(() => ({ create: vi.fn() }));
+const { order, askForJson } = vi.hoisted(() => ({
+  order: { create: vi.fn(), update: vi.fn() },
+  askForJson: vi.fn(),
+}));
 
 vi.mock("../src/config/database.js", () => ({ prisma: { order } }));
+vi.mock("../src/ai/openai.js", () => ({ askForJson }));
 
 const validBody = { productName: "Gear Box", quantity: 25, dueDate: "2027-03-01" };
 
@@ -12,7 +16,14 @@ describe("POST /api/orders", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-30T12:00:00Z") });
     vi.resetAllMocks();
-    order.create.mockImplementation(({ data }) => ({ id: 9, status: "PENDING", ...data }));
+    order.create.mockImplementation(({ data }) => ({
+      id: 9,
+      status: "PENDING",
+      aiWorkload: null,
+      aiReason: null,
+      ...data,
+    }));
+    askForJson.mockResolvedValue(JSON.stringify({ workload: 30, reason: "Complex assembly" }));
   });
 
   afterEach(() => {
@@ -25,10 +36,43 @@ describe("POST /api/orders", () => {
       .send({ ...validBody, productName: "  Gear Box  ", status: "Completed" });
 
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ id: 9, status: "Pending", ...validBody, priorityScore: 1 });
+    expect(res.body).toEqual({
+      id: 9,
+      status: "Pending",
+      ...validBody,
+      priorityScore: 1,
+      priorityReason: null,
+      isEstimate: true,
+    });
     expect(order.create).toHaveBeenCalledWith({
       data: { productName: "Gear Box", quantity: 25, dueDate: new Date("2027-03-01") },
     });
+  });
+
+  it("saves the AI workload after responding", async () => {
+    await request(app).post("/api/orders").send(validBody);
+
+    await vi.waitFor(() =>
+      expect(order.update).toHaveBeenCalledWith({
+        where: { id: 9 },
+        data: { aiWorkload: 30, aiReason: "Complex assembly" },
+      }),
+    );
+  });
+
+  it.each([
+    ["the request fails", () => askForJson.mockRejectedValue(new Error("timeout"))],
+    ["the score is out of range", () => askForJson.mockResolvedValue('{"workload":90,"reason":"x"}')],
+  ])("still creates the order when %s", async (_case, arrange) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    arrange();
+
+    const res = await request(app).post("/api/orders").send(validBody);
+
+    expect(res.status).toBe(201);
+    await vi.waitFor(() => expect(log).toHaveBeenCalled());
+    expect(order.update).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it.each([

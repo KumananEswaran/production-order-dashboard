@@ -21,6 +21,12 @@ describe("priorityScore", () => {
     expect(score(1, "2027-06-01")).toBe(0);
   });
 
+  it("uses the AI workload in place of the quantity rule", () => {
+    const order = { quantity: 1, status: "PENDING" as const, dueDate: new Date("2027-06-01") };
+
+    expect(priorityScore({ ...order, aiWorkload: 35 }, now)).toBe(35);
+  });
+
   it("gives no score to a completed order", () => {
     expect(score(500, "2027-01-02", "COMPLETED")).toBeNull();
   });

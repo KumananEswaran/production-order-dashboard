@@ -42,7 +42,13 @@ function formatDate(date: string) {
           <td class="px-4 py-3 text-right tabular-nums">{{ order.quantity }}</td>
           <td class="px-4 py-3">{{ order.status }}</td>
           <td class="px-4 py-3">{{ formatDate(order.dueDate) }}</td>
-          <td class="px-4 py-3"><PriorityBadge :score="order.priorityScore" /></td>
+          <td class="px-4 py-3">
+            <PriorityBadge
+              :score="order.priorityScore"
+              :reason="order.priorityReason"
+              :is-estimate="order.isEstimate"
+            />
+          </td>
           <td class="px-4 py-3">
             <OrderActions
               :order="order"

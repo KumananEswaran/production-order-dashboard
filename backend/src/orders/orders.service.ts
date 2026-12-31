@@ -6,6 +6,7 @@ import type { NewOrder } from "./create-order.js";
 import type { ListQuery } from "./list-query.js";
 import { STATUS_LABELS } from "./order-status.js";
 import { priorityScore } from "./priority.js";
+import { scoreWorkload } from "./workload.service.js";
 
 function toOrderResponse(order: Order) {
   return {
@@ -15,11 +16,15 @@ function toOrderResponse(order: Order) {
     status: STATUS_LABELS[order.status],
     dueDate: order.dueDate.toISOString().slice(0, 10),
     priorityScore: priorityScore(order),
+    priorityReason: order.aiReason,
+    isEstimate: order.aiWorkload === null,
   };
 }
 
 export async function createOrder(data: NewOrder) {
-  return toOrderResponse(await prisma.order.create({ data }));
+  const order = await prisma.order.create({ data });
+  void scoreWorkload(order);
+  return toOrderResponse(order);
 }
 
 export async function updateOrderStatus(id: number, status: OrderStatus) {

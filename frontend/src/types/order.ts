@@ -9,6 +9,8 @@ export interface Order {
   status: OrderStatus
   dueDate: string
   priorityScore: number | null
+  priorityReason: string | null
+  isEstimate: boolean
 }
 
 export type NewOrder = Pick<Order, 'productName' | 'quantity' | 'dueDate'>

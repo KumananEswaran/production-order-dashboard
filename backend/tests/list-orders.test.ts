@@ -21,6 +21,8 @@ describe("GET /api/orders", () => {
         quantity: 500,
         status: "IN_PROGRESS",
         dueDate: new Date("2027-01-15"),
+        aiWorkload: 10,
+        aiReason: "Simple part",
       },
     ]);
     order.count.mockResolvedValue(41);
@@ -37,6 +39,8 @@ describe("GET /api/orders", () => {
           status: "In Progress",
           dueDate: "2027-01-15",
           priorityScore: expect.any(Number),
+          priorityReason: "Simple part",
+          isEstimate: false,
         },
       ],
       meta: { page: 1, limit: 20, total: 41, totalPages: 3 },

@@ -4,6 +4,8 @@ import { ref } from 'vue'
 import { api } from '@/api'
 import type { NewOrder, Order, OrderPage, OrderStatus } from '@/types/order'
 
+const AI_SCORE_DELAY_MS = 6000
+
 export const useOrdersStore = defineStore('orders', () => {
   const orders = ref<Order[]>([])
   const page = ref(1)
@@ -51,6 +53,7 @@ export const useOrdersStore = defineStore('orders', () => {
   async function createOrder(order: NewOrder) {
     await api.post('/orders', order)
     await filterByStatus('')
+    setTimeout(loadOrders, AI_SCORE_DELAY_MS)
   }
 
   async function updateStatus(id: number, status: OrderStatus) {

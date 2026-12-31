@@ -12,6 +12,8 @@ const storedOrder = {
   quantity: 500,
   status: "IN_PROGRESS",
   dueDate: new Date("2027-01-15"),
+  aiWorkload: null,
+  aiReason: null,
 };
 
 describe("PATCH /api/orders/:id", () => {
@@ -25,10 +27,14 @@ describe("PATCH /api/orders/:id", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      ...storedOrder,
+      id: 7,
+      productName: "Steel Bracket",
+      quantity: 500,
       status: "In Progress",
       dueDate: "2027-01-15",
       priorityScore: expect.any(Number),
+      priorityReason: null,
+      isEstimate: true,
     });
     expect(order.updateManyAndReturn).toHaveBeenCalledWith({
       where: { id: 7 },

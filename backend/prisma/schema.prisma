@@ -21,6 +21,8 @@ model Order {
   quantity    Int
   status      OrderStatus @default(PENDING)
   dueDate     DateTime    @map("due_date") @db.Date
+  aiWorkload  Int?        @map("ai_workload")
+  aiReason    String?     @map("ai_reason") @db.VarChar(300)
   createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 

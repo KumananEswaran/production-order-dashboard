@@ -10,6 +10,7 @@ interface ScoredOrder {
   quantity: number;
   status: OrderStatus;
   dueDate: Date;
+  aiWorkload?: number | null;
 }
 
 export function priorityScore(order: ScoredOrder, now = new Date()): number | null {
@@ -20,5 +21,7 @@ export function priorityScore(order: ScoredOrder, now = new Date()): number | nu
   const urgency = Math.min(Math.max(1 - daysLeft / URGENCY_WINDOW_DAYS, 0), 1);
   const size = Math.min(order.quantity / LARGE_QUANTITY, 1);
 
-  return Math.round(urgency * URGENCY_WEIGHT + size * SIZE_WEIGHT);
+  const workload = order.aiWorkload ?? size * SIZE_WEIGHT;
+
+  return Math.round(urgency * URGENCY_WEIGHT + workload);
 }
