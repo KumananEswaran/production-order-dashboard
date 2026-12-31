@@ -1,14 +1,19 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import { authRouter } from "./auth/auth.router.js";
+import { requireAuth } from "./auth/require-auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { ordersRouter } from "./orders/orders.router.js";
 
 export const app = express();
 
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
-app.use("/api/orders", ordersRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/orders", requireAuth, ordersRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
