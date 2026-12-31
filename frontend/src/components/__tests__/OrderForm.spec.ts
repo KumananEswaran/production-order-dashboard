@@ -12,6 +12,13 @@ const api = vi.hoisted(() => ({
 
 vi.mock('@/api', () => ({ api }))
 
+const toast = vi.hoisted(() => ({
+  success: vi.fn<(message: string, options?: { action: { onClick: () => void } }) => void>(),
+  error: vi.fn<(message: string) => void>(),
+}))
+
+vi.mock('vue-sonner', () => ({ toast }))
+
 async function submitOrder() {
   const wrapper = mount(OrderForm, { global: { plugins: [createPinia()] } })
   await wrapper.get('input[type="text"]').setValue('Gear Box')
@@ -39,7 +46,7 @@ describe('OrderForm', () => {
     })
     expect(api.get).toHaveBeenCalledOnce()
     expect(wrapper.get('input').element.value).toBe('')
-    expect(wrapper.text()).toContain('Order created.')
+    expect(toast.success).toHaveBeenCalledWith('Order created.')
   })
 
   it('shows the server message and keeps the values when creation fails', async () => {

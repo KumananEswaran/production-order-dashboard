@@ -21,6 +21,8 @@ export interface Recommendation {
   reason: string
 }
 
+export type StatusCounts = Record<OrderStatus, number>
+
 export interface OrderPage {
   data: Order[]
   meta: {
@@ -28,5 +30,6 @@ export interface OrderPage {
     limit: number
     total: number
     totalPages: number
+    counts: StatusCounts
   }
 }

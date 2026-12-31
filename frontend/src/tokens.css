@@ -1,0 +1,23 @@
+:root {
+  --paper: oklch(18% 0.028 240);
+  --surface: oklch(23% 0.032 240);
+  --paper-2: oklch(28% 0.035 240);
+  --rule: oklch(34% 0.035 240);
+  --rule-strong: oklch(58% 0.035 235);
+  --ink: oklch(95% 0.008 230);
+  --ink-2: oklch(76% 0.025 232);
+  --accent: oklch(80% 0.125 200);
+  --accent-hover: oklch(87% 0.1 200);
+  --accent-ink: oklch(20% 0.035 220);
+  --accent-soft: oklch(32% 0.06 215);
+  --danger: oklch(80% 0.11 22);
+  --danger-soft: oklch(31% 0.075 20);
+  --warning: oklch(85% 0.12 85);
+  --warning-soft: oklch(32% 0.055 75);
+  --success: oklch(82% 0.13 152);
+  --success-soft: oklch(31% 0.055 155);
+  --grid-line: oklch(80% 0.05 220 / 0.05);
+  --glow: oklch(55% 0.11 210 / 0.22);
+  --sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}

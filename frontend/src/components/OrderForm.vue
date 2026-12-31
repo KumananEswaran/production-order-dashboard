@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { isAxiosError } from 'axios'
 import { ref } from 'vue'
+import { toast } from 'vue-sonner'
 
 import { useOrdersStore } from '@/stores/orders'
 
@@ -11,7 +12,6 @@ const quantity = ref<number | ''>('')
 const dueDate = ref('')
 const isSaving = ref(false)
 const errorMessage = ref('')
-const successMessage = ref('')
 
 function readError(error: unknown): string {
   const message = isAxiosError(error) ? error.response?.data?.error : undefined
@@ -28,7 +28,6 @@ async function handleSubmit() {
   if (isSaving.value) return
   isSaving.value = true
   errorMessage.value = ''
-  successMessage.value = ''
 
   try {
     await store.createOrder({
@@ -37,7 +36,7 @@ async function handleSubmit() {
       dueDate: dueDate.value,
     })
     resetFields()
-    successMessage.value = 'Order created.'
+    toast.success('Order created.')
   } catch (error) {
     errorMessage.value = readError(error)
   } finally {
@@ -47,54 +46,30 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <section class="rounded-lg border border-gray-200 p-4" aria-labelledby="new-order-heading">
-    <h2 id="new-order-heading" class="mb-3 text-lg font-semibold">New order</h2>
+  <section id="new-order" class="panel p-3" aria-labelledby="new-order-heading">
+    <h2 id="new-order-heading" class="sr-only">New order</h2>
 
     <form
-      class="grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]"
+      class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_9rem_11rem_auto]"
       @submit.prevent="handleSubmit"
     >
-      <label class="flex flex-col gap-1 text-sm">
+      <label class="field-label">
         Product Name
-        <input
-          v-model="productName"
-          class="rounded border border-gray-300 px-3 py-2"
-          type="text"
-          maxlength="200"
-          required
-        />
+        <input v-model="productName" class="field" type="text" maxlength="200" required />
       </label>
-      <label class="flex flex-col gap-1 text-sm">
+      <label class="field-label">
         Quantity
-        <input
-          v-model="quantity"
-          class="rounded border border-gray-300 px-3 py-2"
-          type="number"
-          min="1"
-          step="1"
-          required
-        />
+        <input v-model="quantity" class="field" type="number" min="1" step="1" required />
       </label>
-      <label class="flex flex-col gap-1 text-sm">
+      <label class="field-label">
         Due Date
-        <input
-          v-model="dueDate"
-          class="rounded border border-gray-300 px-3 py-2"
-          type="date"
-          :min="today"
-          required
-        />
+        <input v-model="dueDate" class="field" type="date" :min="today" required />
       </label>
-      <button
-        type="submit"
-        class="rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white aria-disabled:opacity-50"
-        :aria-disabled="isSaving"
-      >
+      <button type="submit" class="btn btn-primary" :aria-disabled="isSaving">
         {{ isSaving ? 'Creating…' : 'Create order' }}
       </button>
     </form>
 
-    <p v-if="errorMessage" role="alert" class="mt-3 text-sm text-red-800">{{ errorMessage }}</p>
-    <p aria-live="polite" class="mt-3 text-sm text-green-800 empty:mt-0">{{ successMessage }}</p>
+    <p v-if="errorMessage" role="alert" class="alert mt-3">{{ errorMessage }}</p>
   </section>
 </template>

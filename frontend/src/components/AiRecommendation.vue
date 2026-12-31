@@ -26,31 +26,28 @@ async function handleClick() {
 </script>
 
 <template>
-  <section class="rounded-lg border border-blue-200 bg-blue-50 p-4" aria-label="AI planning">
-    <button
-      type="button"
-      class="rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white aria-disabled:opacity-50"
-      :aria-disabled="isLoading"
-      @click="handleClick"
-    >
-      {{ isLoading ? 'Thinking…' : 'What should we work on first?' }}
-    </button>
+  <button
+    type="button"
+    class="btn btn-secondary w-full sm:w-auto"
+    :aria-disabled="isLoading"
+    @click="handleClick"
+  >
+    {{ isLoading ? 'Thinking…' : 'What should we work on first?' }}
+  </button>
 
-    <p v-if="hasError" role="alert" class="mt-3 text-sm text-red-800">
-      The AI recommendation is unavailable right now. Please try again.
-    </p>
+  <p v-if="hasError" role="alert" class="alert order-last w-full">
+    The AI recommendation is unavailable right now. Please try again.
+  </p>
 
-    <div aria-live="polite">
-      <p v-if="recommendations && !recommendations.length" class="mt-3 text-sm">
-        There are no open orders.
-      </p>
-      <template v-else-if="recommendations">
-        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm">
-          <li v-for="item in recommendations" :key="item.orderId">
-            <strong>Order {{ item.orderId }}, {{ item.productName }}:</strong> {{ item.reason }}
-          </li>
-        </ol>
-      </template>
-    </div>
-  </section>
+  <div aria-live="polite" class="order-last w-full empty:-mt-3">
+    <section v-if="recommendations" class="panel border-accent/40 p-3" aria-label="AI suggestion">
+      <h2 class="text-accent font-mono text-xs tracking-widest uppercase">AI suggestion</h2>
+      <p v-if="!recommendations.length" class="mt-2 text-sm">There are no open orders.</p>
+      <ol v-else class="divide-rule marker:text-accent mt-1 list-decimal divide-y pl-5 text-sm">
+        <li v-for="item in recommendations" :key="item.orderId" class="py-2 pl-1">
+          <strong>Order {{ item.orderId }}, {{ item.productName }}:</strong> {{ item.reason }}
+        </li>
+      </ol>
+    </section>
+  </div>
 </template>

@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import DashboardView from '../DashboardView.vue'
 
@@ -10,6 +10,13 @@ const { get, patch } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/api', () => ({ api: { get, patch } }))
+
+const toast = vi.hoisted(() => ({
+  success: vi.fn<(message: string, options?: { action: { onClick: () => void } }) => void>(),
+  error: vi.fn<(message: string) => void>(),
+}))
+
+vi.mock('vue-sonner', () => ({ toast }))
 
 const pendingOrder = {
   id: 7,
@@ -37,6 +44,20 @@ describe('DashboardView', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     get.mockResolvedValue(respondWith([]))
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-31T12:00:00'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('marks an open order past its due date as overdue', async () => {
+    get.mockResolvedValue(respondWith([{ ...pendingOrder, dueDate: '2026-12-30' }]))
+
+    const wrapper = await mountDashboard()
+
+    expect(wrapper.get('tbody').text()).toContain('Overdue')
   })
 
   it('renders the order list', async () => {
@@ -50,8 +71,8 @@ describe('DashboardView', () => {
       'Steel Bracket',
       '500',
       'Pending',
-      '15 Jan 2027',
-      'Medium (55) Simple part',
+      '15 Jan 2027in 15 days',
+      'Medium (55) Workload: Simple part',
       'Start',
     ])
   })
@@ -59,10 +80,36 @@ describe('DashboardView', () => {
   it('requests the selected status', async () => {
     const wrapper = await mountDashboard()
 
-    await wrapper.get('select').setValue('Completed')
+    await wrapper.get('input[value="Completed"]').setValue()
 
     expect(get).toHaveBeenLastCalledWith('/orders', { params: { page: 1, status: 'Completed' } })
     expect(wrapper.text()).toContain('No orders found.')
+  })
+
+  it('searches after the user stops typing', async () => {
+    const wrapper = await mountDashboard()
+    vi.useFakeTimers()
+
+    await wrapper.get('input[type="search"]').setValue('pump')
+    expect(get).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(get).toHaveBeenLastCalledWith('/orders', { params: { page: 1, search: 'pump' } })
+    expect(wrapper.text()).toContain('No orders match “pump”.')
+  })
+
+  it('returns to the top of the list when the page changes', async () => {
+    const meta = { page: 1, limit: 20, total: 21, totalPages: 2 }
+    get.mockResolvedValue({ data: { data: [pendingOrder], meta } })
+    const scrollIntoView = vi.fn<() => void>()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const wrapper = await mountDashboard()
+
+    await wrapper.get('nav button:last-child').trigger('click')
+    await flushPromises()
+
+    expect(get).toHaveBeenLastCalledWith('/orders', { params: { page: 2 } })
+    expect(scrollIntoView).toHaveBeenCalledOnce()
   })
 
   it('shows an error and retries', async () => {
@@ -89,7 +136,20 @@ describe('DashboardView', () => {
       'Pause',
       'Complete',
     ])
-    expect(wrapper.text()).toContain('Order 7 is now In Progress.')
+    expect(toast.success).toHaveBeenCalledWith('Order 7 is now In Progress.', expect.anything())
+  })
+
+  it('restores the previous status when Undo is chosen', async () => {
+    get.mockResolvedValue(respondWith([pendingOrder]))
+    patch.mockResolvedValue({ data: { ...pendingOrder, status: 'In Progress' } })
+    const wrapper = await mountDashboard()
+    await wrapper.get('tbody button').trigger('click')
+    await flushPromises()
+
+    toast.success.mock.calls[0]?.[1]?.action.onClick()
+    await flushPromises()
+
+    expect(patch).toHaveBeenLastCalledWith('/orders/7', { status: 'Pending' })
   })
 
   it('keeps the status and shows a message when the update fails', async () => {
@@ -100,7 +160,7 @@ describe('DashboardView', () => {
     await wrapper.get('tbody button').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[role="alert"]').text()).toBe('Could not update order 7.')
+    expect(toast.error).toHaveBeenCalledWith('Could not update order 7.')
     expect(wrapper.get('tbody button').text()).toBe('Start')
   })
 })

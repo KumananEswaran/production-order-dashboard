@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const email = ref('')
 const password = ref('')
+const isPasswordShown = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 
@@ -27,36 +28,40 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-sm flex-col gap-4 p-4 pt-16">
-    <h1 class="text-2xl font-semibold">Production Orders</h1>
+  <main class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-4">
+    <header class="flex flex-col gap-2 text-center">
+      <h1 class="text-3xl">Production Orders</h1>
+      <p class="text-ink-2 text-sm">Log in to track orders and due dates.</p>
+    </header>
 
-    <form class="flex flex-col gap-3" @submit.prevent="handleSubmit">
-      <label class="flex flex-col gap-1 text-sm">
+    <form class="panel flex flex-col gap-4 p-6 shadow-2xl" @submit.prevent="handleSubmit">
+      <label class="field-label">
         Email
-        <input
-          v-model="email"
-          class="rounded border border-gray-300 px-3 py-2"
-          type="email"
-          autocomplete="username"
-          required
-        />
+        <input v-model="email" class="field" type="email" autocomplete="username" required />
       </label>
-      <label class="flex flex-col gap-1 text-sm">
-        Password
-        <input
-          v-model="password"
-          class="rounded border border-gray-300 px-3 py-2"
-          type="password"
-          autocomplete="current-password"
-          required
-        />
-      </label>
-      <p v-if="errorMessage" role="alert" class="text-sm text-red-800">{{ errorMessage }}</p>
-      <button
-        type="submit"
-        class="rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white aria-disabled:opacity-50"
-        :aria-disabled="isSubmitting"
-      >
+      <div class="field-label">
+        <label for="password">Password</label>
+        <div class="flex gap-2">
+          <input
+            id="password"
+            v-model="password"
+            class="field"
+            :type="isPasswordShown ? 'text' : 'password'"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            :aria-label="isPasswordShown ? 'Hide password' : 'Show password'"
+            @click="isPasswordShown = !isPasswordShown"
+          >
+            {{ isPasswordShown ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+      <p v-if="errorMessage" role="alert" class="alert">{{ errorMessage }}</p>
+      <button type="submit" class="btn btn-primary min-h-11" :aria-disabled="isSubmitting">
         {{ isSubmitting ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
